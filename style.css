@@ -115,10 +115,22 @@ footer {
 [data-weather="sun"] .fx {
   background: radial-gradient(circle at 50% 0, #fff7b0cc, #ffb02033 45%, #0000);
 }
-.room .fx {
-  background: repeating-linear-gradient(90deg, #d9a8ff55 0 2px, #0000 2px 3em),
-    repeating-linear-gradient(#d9a8ff55 0 2px, #0000 2px 3em), #5b1fa855;
-  animation: none;
+[data-weather="snow"] .fx {
+  background:
+    radial-gradient(circle at 25% 25%, #fff 0 3px, #0000 4px) 0 0 / 50px 50px,
+    radial-gradient(circle at 75% 60%, #fffc 0 2px, #0000 3px) 0 0 / 40px 40px,
+    #cfe8ff44;
+  animation: fall 3s linear infinite;
+}
+/* Distorsion : couche séparée, par-dessus la météo */
+.room .fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, #d9a8ff55 0 2px, #0000 2px 3em),
+    repeating-linear-gradient(#d9a8ff55 0 2px, #0000 2px 3em),
+    #5b1fa855;
 }
 .base {
   position: absolute;
