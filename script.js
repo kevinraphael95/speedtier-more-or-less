@@ -78,12 +78,16 @@ async function makeFighter(name){
   const suffix=slug(name).replace(slug(poke.species),"").replace(/^-/,"");
   const types=poke.types.map(t=>TYPE_FR[t]);
   const r=Math.random();
+  // Un porteur d'orbe est supposé déjà brûlé ou empoisonné
+  const orb=itemId==="flame-orb"&&!types.includes("Feu")?"BRÛ":itemId==="toxic-orb"&&!types.includes("Poison")&&!types.includes("Acier")?"PSN":"";
+  const consumable=/-berry$|-seed$|^(focus-sash|white-herb|power-herb|mental-herb|weakness-policy|booster-energy|red-card|eject-button|eject-pack)$/.test(itemId);
   return {
+    orb,unburden:abilityId==="unburden"&&consumable&&Math.random()<0.5,
     id:poke.id,name:species.name+(suffix?" "+(FORM_FR[suffix]||"("+suffix+")"):""),types,
     base:poke.stats,baseSpeed:poke.stats.speed,
     ability:ability.name,abilityId,item:item.name,itemId,nature,move:{...move,id:moveId},
     evs,ivs,ev:evs.spe||0,iv:ivs.spe??31,
-    paralyzed:!types.includes("Électrik")&&abilityId!=="limber"&&Math.random()<0.16,
+    paralyzed:!orb&&!types.includes("Électrik")&&!["limber","purifying-salt","comatose"].includes(abilityId)&&Math.random()<0.16,
     tailwind:Math.random()<0.16,
     stage:r<0.14?1:r<0.19?2:r<0.27?-1:0
   };
@@ -104,13 +108,13 @@ const stageMult=n=>n>0?(2+n)/2:2/(2-n);
 function protoActive(f,g){
   const proto=f.abilityId==="protosynthesis", quark=f.abilityId==="quark-drive";
   if(!proto&&!quark) return false;
-  if(f.itemId!=="booster-energy"&&!(proto&&g.weather==="sun")&&!(quark&&g.terrain==="electric")) return false;
+  if(f.itemId!=="booster-energy"&&!(proto&&g.weather==="sun"&&!g.noWeather)&&!(quark&&g.terrain==="electric")) return false;
   // La Vitesse compte avec son boost ou son malus
   const speed=Math.floor(stat(f,"speed")*stageMult(f.stage));
   return ["attack","defense","special-attack","special-defense"].every(k=>stat(f,k)<speed);
 }
 const WEATHER_SPEED={"swift-swim":"rain",chlorophyll:"sun","sand-rush":"sand","slush-rush":"snow"};
-const boosted=(f,g)=>WEATHER_SPEED[f.abilityId]===g.weather||(f.abilityId==="surge-surfer"&&g.terrain==="electric");
+const boosted=(f,g)=>(!g.noWeather&&WEATHER_SPEED[f.abilityId]===g.weather)||(f.abilityId==="surge-surfer"&&g.terrain==="electric");
 
 function calculateSpeed(f,level,g){
   let current=stat(f,"speed"), base=current, chain=1;
@@ -125,10 +129,11 @@ function calculateSpeed(f,level,g){
   }
   if(boosted(f,g)) apply(2,f.ability);
   if(protoActive(f,g)) apply(1.5,f.ability);
+  if(f.unburden) apply(2,f.ability);
   if(f.itemId==="choice-scarf") apply(1.5,f.item);
   if(f.itemId==="iron-ball") apply(0.5,f.item);
   if(f.tailwind) apply(2,"Vent Arrière allié");
-  if(f.paralyzed&&f.abilityId==="quick-feet") apply(1.5,f.ability);
+  if((f.paralyzed||f.orb)&&f.abilityId==="quick-feet") apply(1.5,f.ability);
   else if(f.paralyzed){current=Math.floor(current*0.5);step("Paralysie",0.5)}
   return {rawStat,finalSpeed:Math.max(1,current),steps};
 }
@@ -144,14 +149,26 @@ function priority(f){
 }
 const signed=n=>n>0?"+"+n:""+n;
 // À priorité égale : Vive Griffe activée passe devant, Frein passe derrière (même sous Distorsion)
-const rank=f=>f.claw?1:f.abilityId==="stall"?-1:0;
+const slow=f=>f.abilityId==="stall"||(f.abilityId==="mycelium-might"&&f.move.cls==="status");
+const rank=f=>f.claw?1:slow(f)?-1:0;
+function quick(f){
+  if(f.abilityId==="mycelium-might"&&f.move.cls==="status") return false;
+  if(f.abilityId==="quick-draw"&&f.move.cls!=="status"&&Math.random()<0.3) return f.ability;
+  return f.itemId==="quick-claw"&&Math.random()<0.2?f.item:false;
+}
 
 // ===== 4. NOUVELLE MANCHE =====
 const WEATHER_SET={drizzle:"rain",drought:"sun","orichalcum-pulse":"sun","sand-stream":"sand","snow-warning":"snow"};
 const TERRAIN_SET={"grassy-surge":"grassy","electric-surge":"electric","hadron-engine":"electric"};
 function fieldFor(x,y,base){
-  const find=map=>map[x.abilityId]||map[y.abilityId];
-  return {...base,weather:find(WEATHER_SET)||base.weather,terrain:find(TERRAIN_SET)||"none"};
+  // Le plus rapide se déclenche en premier, l'autre écrase (inversé sous Distorsion)
+  const neutral={weather:"none",terrain:"none"};
+  const diff=calculateSpeed(x,100,neutral).finalSpeed-calculateSpeed(y,100,neutral).finalSpeed;
+  const xLast=diff===0?Math.random()<0.5:(diff<0)!==base.trickRoom;
+  const [last,first]=xLast?[x,y]:[y,x];
+  const find=map=>map[last.abilityId]||map[first.abilityId];
+  const noWeather=[x,y].some(f=>f.abilityId==="cloud-nine"||f.abilityId==="air-lock");
+  return {...base,weather:find(WEATHER_SET)||base.weather,terrain:find(TERRAIN_SET)||"none",noWeather};
 }
 const pool=[];
 async function fill(n){
@@ -172,7 +189,8 @@ async function generateNewRound(){
     // Duel serré : parmi les Pokémon chargés, l'adversaire à la Vitesse la plus proche
     const first=pool.shift();
     const gap=f=>{const g=fieldFor(first,f,base),a=calculateSpeed(first,100,g).finalSpeed,b=calculateSpeed(f,100,g).finalSpeed;return Math.max(a,b)/Math.min(a,b)};
-    let best=0;pool.forEach((f,i)=>{if(gap(f)<gap(pool[best])) best=i});
+    const gaps=pool.map(gap);
+    const best=gaps.indexOf(Math.min(...gaps));
     state.fighterA=first;state.fighterB=pool.splice(best,1)[0];
     state.global=fieldFor(state.fighterA,state.fighterB,base);
     state.roundActive=true;
@@ -219,6 +237,8 @@ function hud(s,calc){
   const f=F(s), t=[];
   if(f.stage) t.push([`Vitesse ${signed(f.stage)}`,f.stage<0]);
   if(f.paralyzed) t.push(["PAR",true]);
+  if(f.orb) t.push([f.orb,true]);
+  if(f.unburden) t.push(["Objet consommé"]);
   if(f.tailwind) t.push(["Vent Arrière"]);
   if(boosted(f,state.global)||protoActive(f,state.global)) t.push([f.ability]);
   $("hud-"+s).innerHTML=`<div class="row"><b>${f.name}</b><span>N.100</span></div><div class="tags">${t.map(x=>`<span class="${x[1]?"bad":""}">${x[0]}</span>`).join("")}</div><div class="hp">VIT<div class="bar"><i></i></div><output>${calc?calc.finalSpeed:"???"}</output></div>`;
@@ -227,7 +247,7 @@ function option(s,calc){
   const f=F(s), el=$("opt-"+s);
   el.style.setProperty("--t",TYPE_COLORS[f.types[0]]?.bg||"#556");
   const cell=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;
-  el.innerHTML=`<header><span>${f.name}</span><span>${f.types.join(" / ")}</span></header>`+(calc?`<div class="calc"><div><span>Priorité (${f.move.name})</span><b>${signed(priority(f))}</b></div>${f.claw?"<div><span>Vive Griffe s’active !</span><b>1er</b></div>":""}${f.abilityId==="stall"?"<div><span>Frein</span><b>dernier</b></div>":""}${calc.steps.map(x=>`<div><span>${x.label}</span><b>${x.value}</b></div>`).join("")}</div>`:`<div class="cells">${cell("Nature, EV, IV",[f.nature.name,f.ev,f.iv].join(", "))}${cell("Attaque",f.move.name)}${cell("Objet",f.item)}${cell("Talent",f.ability)}</div>`);
+  el.innerHTML=`<header><span>${f.name}</span><span>${f.types.join(" / ")}</span></header>`+(calc?`<div class="calc"><div><span>Priorité (${f.move.name})</span><b>${signed(priority(f))}</b></div>${f.claw?`<div><span>${f.claw} s’active !</span><b>1er</b></div>`:""}${slow(f)?`<div><span>${f.ability}</span><b>dernier</b></div>`:""}${calc.steps.map(x=>`<div><span>${x.label}</span><b>${x.value}</b></div>`).join("")}</div>`:`<div class="cells">${cell("Nature, EV, IV",[f.nature.name,f.ev,f.iv].join(", "))}${cell("Attaque",f.move.name)}${cell("Objet",f.item)}${cell("Talent",f.ability)}</div>`);
 }
 // Réduit le texte jusqu'à ce que chaque ligne tienne dans le cadre
 function fitText(){
@@ -249,6 +269,7 @@ function renderRound(){
   $("msg").textContent="Qui agit en premier ?";
   $("sky").textContent={rain:"Il pleut.",sun:"Le soleil brille fort.",sand:"Une tempête de sable fait rage.",snow:"Il neige."}[state.global.weather]||"Ciel dégagé.";
   $("sky").textContent+={grassy:" Champ herbu.",electric:" Champ électrifié."}[state.global.terrain]||"";
+  if(state.global.noWeather&&state.global.weather!=="none") $("sky").textContent+=" Effets de la météo annulés.";
   if(state.global.trickRoom) $("sky").textContent+=" Distorsion : le plus lent passe en premier !";
   $("act").textContent="Égalité";
   fitText();
@@ -259,8 +280,8 @@ function handleGuess(choice){
   const a=calculateSpeed(F("a"),100,state.global), b=calculateSpeed(F("b"),100,state.global);
   const prio=priority(F("a"))-priority(F("b"));
   // La priorité passe avant la Vitesse, même sous Distorsion
-  // Vive Griffe : 1 chance sur 5, tirée au moment de la réponse
-  for(const s of SIDES) F(s).claw=F(s).itemId==="quick-claw"&&Math.random()<0.2;
+  // Vive Griffe (20 %) et Tir Vif (30 %), tirés au moment de la réponse
+  for(const s of SIDES) F(s).claw=quick(F(s));
   const order=rank(F("a"))-rank(F("b"));
   const d=prio||order||(a.finalSpeed-b.finalSpeed)*(state.global.trickRoom?-1:1), win=d>0?"a":d<0?"b":"tie", ok=choice===win;
   const luck=!prio&&(F("a").claw||F("b").claw);
@@ -277,7 +298,7 @@ function handleGuess(choice){
     requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width=c.finalSpeed/max*100+"%"));
   }
   $("msg").textContent=(ok?"Bien joué ! ":"Raté ! ")+(win==="tie"?"Égalité parfaite.":F(win).name+" agit en premier !");
-  const why=win==="tie"?"":prio?"Priorité":F(win).claw?"Vive Griffe":order?"Frein":state.global.trickRoom?"Distorsion":"";
+  const why=win==="tie"?"":prio?"Priorité":F(win).claw?F(win).claw:order?F(win==="a"?"b":"a").ability:state.global.trickRoom?"Distorsion":"";
   $("sky").textContent=(why?why+" · ":"")+`${F("a").name} : ${a.finalSpeed}  /  ${F("b").name} : ${b.finalSpeed}`+(!ok&&luck?" · Série conservée":"");
   $("act").textContent="Manche suivante";
   fitText();
