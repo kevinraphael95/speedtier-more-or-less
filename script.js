@@ -221,6 +221,16 @@ function option(s,calc){
   const cell=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;
   el.innerHTML=`<header><span>${f.name}</span><span>${f.types.join(" / ")}</span></header>`+(calc?`<div class="calc"><div><span>Priorité (${f.move.name})</span><b>${signed(priority(f))}</b></div>${f.claw?"<div><span>Vive Griffe s’active !</span><b>1er</b></div>":""}${f.abilityId==="stall"?"<div><span>Frein</span><b>dernier</b></div>":""}${calc.steps.map(x=>`<div><span>${x.label}</span><b>${x.value}</b></div>`).join("")}</div>`:`<div class="cells">${cell("Nature, EV, IV",[f.nature.name,f.ev,f.iv].join(", "))}${cell("Attaque",f.move.name)}${cell("Objet",f.item)}${cell("Talent",f.ability)}</div>`);
 }
+// Réduit le texte jusqu'à ce que chaque ligne tienne dans le cadre
+function fitText(){
+  for(const [id,size] of [["msg",1.6],["sky",1.15]]){
+    const el=$(id);
+    el.style.whiteSpace="nowrap";el.style.fontSize=size+"em";
+    for(let s=size;s>0.7&&el.scrollWidth>el.clientWidth;) el.style.fontSize=(s-=0.05)+"em";
+    if(el.scrollWidth>el.clientWidth) el.style.whiteSpace="normal";
+  }
+}
+addEventListener("resize",fitText);
 function updateHeaderUI(){$("score").textContent=state.score;$("streak").textContent=state.streak;$("best").textContent=state.bestStreak}
 function renderRound(){
   updateHeaderUI();
@@ -233,6 +243,7 @@ function renderRound(){
   $("sky").textContent+={grassy:" Champ herbu.",electric:" Champ électrifié."}[state.global.terrain]||"";
   if(state.global.trickRoom) $("sky").textContent+=" Distorsion : le plus lent passe en premier !";
   $("act").textContent="Égalité";
+  fitText();
 }
 function handleGuess(choice){
   if(!state.roundActive) return;
@@ -257,10 +268,11 @@ function handleGuess(choice){
     const bar=$("hud-"+s).querySelector(".bar i");
     requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width=c.finalSpeed/max*100+"%"));
   }
-  $("msg").textContent=(ok?"Bien joué ! ":"Raté ! ")+(win==="tie"?"Égalité parfaite.":F(win).name+" agit en premier"+(prio?" grâce à la priorité !":F(win).claw?" grâce à Vive Griffe !":order?" à cause de Frein !":state.global.trickRoom?" grâce à Distorsion !":" !"));
-  if(!ok&&luck) $("msg").textContent+=" Série conservée.";
-  $("sky").textContent=`${F("a").name} : ${a.finalSpeed}  /  ${F("b").name} : ${b.finalSpeed}`;
+  $("msg").textContent=(ok?"Bien joué ! ":"Raté ! ")+(win==="tie"?"Égalité parfaite.":F(win).name+" agit en premier !");
+  const why=win==="tie"?"":prio?"Priorité":F(win).claw?"Vive Griffe":order?"Frein":state.global.trickRoom?"Distorsion":"";
+  $("sky").textContent=(why?why+" · ":"")+`${F("a").name} : ${a.finalSpeed}  /  ${F("b").name} : ${b.finalSpeed}`+(!ok&&luck?" · Série conservée":"");
   $("act").textContent="Manche suivante";
+  fitText();
 }
 for(const s of SIDES){$("opt-"+s).onclick=$("img-"+s).onclick=()=>handleGuess(s)}
 $("act").onclick=()=>state.roundActive?handleGuess("tie"):generateNewRound();
