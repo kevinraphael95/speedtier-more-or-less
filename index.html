@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SpeedTier : qui attaque en premier ?</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="top"><strong>SpeedTier</strong><span>Score <b id="score">0</b> &nbsp; Série <b id="streak">0</b> &nbsp; Record <b id="best">0</b></span><span><button id="sound">Son : oui</button><button id="help">Règles</button></span></div>
+<main class="game"><div class="screen" id="screen">
+<div class="field"><div class="base b"></div><div class="base a"></div><img class="sp" id="img-b" alt=""><img class="sp" id="img-a" alt=""><div class="fx"></div><div class="hud" id="hud-b"></div><div class="hud" id="hud-a"></div></div>
+<div class="talk"><div aria-live="polite"><div id="msg"></div><div id="sky"></div></div><button id="act"></button></div>
+<div class="menu"><button class="opt" id="opt-a"></button><button class="opt" id="opt-b"></button></div></div></main>
+<footer>Flèches pour choisir (bas : égalité), Espace pour continuer. Projet de fan non officiel, sprites © Nintendo / Game Freak.</footer>
+<dialog id="rules"><h2>Règles</h2><p>Choisis le Pokémon qui attaque en premier. Sous Distorsion, c’est le plus lent. Tous les Pokémon sont au niveau 100.</p><p>Stat : ⌊(⌊(2×Base + IV + ⌊EV/4⌋) × 100 / 100⌋ + 5) × Nature⌋, puis boosts, talents, objet, Vent Arrière et paralysie.</p><form method="dialog"><button>Fermer</button></form></dialog>
+<script src="script.js"></script></body></html>
