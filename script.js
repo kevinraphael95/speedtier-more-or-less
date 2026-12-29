@@ -247,7 +247,7 @@ function option(s,calc){
   const f=F(s), el=$("opt-"+s);
   el.style.setProperty("--t",TYPE_COLORS[f.types[0]]?.bg||"#556");
   const cell=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;
-  el.innerHTML=`<header><span>${f.name}</span><span>${f.types.join(" / ")}</span></header>`+(calc?`<div class="calc"><div><span>Priorité (${f.move.name})</span><b>${signed(priority(f))}</b></div>${f.claw?`<div><span>${f.claw} s’active !</span><b>1er</b></div>`:""}${slow(f)?`<div><span>${f.ability}</span><b>dernier</b></div>`:""}${calc.steps.map(x=>`<div><span>${x.label}</span><b>${x.value}</b></div>`).join("")}</div>`:`<div class="cells">${cell("Nature, EV, IV",`${f.nature.name}, ${f.ev}EV, ${f.iv}IV`)}${cell("Attaque",f.move.name)}${cell("Objet",f.item)}${cell("Talent",f.ability)}</div>`);
+  el.innerHTML=`<header><span>${f.name}</span><span>${f.types.join(" / ")}</span></header>`+(calc?`<div class="calc"><div><span>Priorité (${f.move.name})</span><b>${signed(priority(f))}</b></div>${f.claw?`<div><span>${f.claw} s’active !</span><b>1er</b></div>`:""}${slow(f)?`<div><span>${f.ability}</span><b>dernier</b></div>`:""}${calc.steps.map(x=>`<div><span>${x.label}</span><b>${x.value}</b></div>`).join("")}</div>`:`<div class="cells">${cell("Nature, EV, IV",`${f.nature.name}, ${f.ev} EV, ${f.iv} IV`)}${cell("Attaque",f.move.name)}${cell("Objet",f.item)}${cell("Talent",f.ability)}</div>`);
 }
 // Réduit le texte jusqu'à ce que chaque ligne tienne dans le cadre
 function fitText(){
