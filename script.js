@@ -44,7 +44,10 @@ function get(path,trim){
   })().catch(e=>{delete memo[path];throw e}));
 }
 const getPokemon=id=>get("pokemon/"+id,d=>({id:d.id,species:d.species.name,abilities:d.abilities.map(a=>a.ability.name),types:d.types.map(t=>t.type.name),stats:Object.fromEntries(d.stats.map(x=>[x.stat.name,x.base_stat]))}));
-const getSpecies=n=>get("pokemon-species/"+n,d=>({name:fr(d)||d.name,main:d.varieties.find(v=>v.is_default).pokemon.name}));
+const getSpecies=n=>get("pokemon-species/"+n,d=>{
+  const def=d.varieties.find(v=>v.is_default)||d.varieties[0];
+  return {name:fr(d)||d.name,main:def?def.pokemon.name:n};
+});
 const getMove=n=>get("move/"+n,d=>({name:fr(d)||d.name,priority:d.priority,cls:d.damage_class.name,type:d.type.name,heals:(d.meta?.drain>0)||(d.meta?.healing>0)}));
 const getName=(kind,n)=>get(kind+"/"+n,d=>({name:fr(d)||d.name}));
 const getNature=n=>get("nature/"+n,d=>({name:fr(d)||d.name,up:d.increased_stat?.name,down:d.decreased_stat?.name}));
@@ -66,7 +69,10 @@ async function findPokemon(name){
 
 // Un Pokémon prêt à combattre, à partir d'un set Smogon au hasard
 async function makeFighter(name){
-  const set=pickRandom(SETS[name]);
+  const sets=SETS[name];
+  if(!sets||!sets.length) throw new Error("Aucun set pour "+name);
+  const set=pickRandom(sets);
+  if(!set.moves||!set.moves.length) throw new Error("Set sans attaque pour "+name);
   const itemId=set.item?slug(one(set.item)):"", moveId=slug(one(pickRandom(set.moves)));
   const evs=one(set.evs)||{}, ivs=one(set.ivs)||{};
   const poke=await findPokemon(name);
@@ -109,9 +115,10 @@ function protoActive(f,g){
   const proto=f.abilityId==="protosynthesis", quark=f.abilityId==="quark-drive";
   if(!proto&&!quark) return false;
   if(f.itemId!=="booster-energy"&&!(proto&&g.weather==="sun"&&!g.noWeather)&&!(quark&&g.terrain==="electric")) return false;
-  // La Vitesse compte avec son boost ou son malus
-  const speed=Math.floor(stat(f,"speed")*stageMult(f.stage));
-  return ["attack","defense","special-attack","special-defense"].every(k=>stat(f,k)<speed);
+  // Comparer toutes les stats SANS crans (comme en jeu)
+  const stats={attack:stat(f,"attack"),defense:stat(f,"defense"),"special-attack":stat(f,"special-attack"),"special-defense":stat(f,"special-defense"),speed:stat(f,"speed")};
+  const max=Math.max(...Object.values(stats));
+  return stats.speed===max;
 }
 const WEATHER_SPEED={"swift-swim":"rain",chlorophyll:"sun","sand-rush":"sand","slush-rush":"snow"};
 const boosted=(f,g)=>(!g.noWeather&&WEATHER_SPEED[f.abilityId]===g.weather)||(f.abilityId==="surge-surfer"&&g.terrain==="electric");
@@ -172,7 +179,9 @@ function fieldFor(x,y,base){
 }
 const pool=[];
 async function fill(n){
+  if(!SETS) throw new Error("Sets Smogon non chargés");
   const names=Object.keys(SETS).filter(n=>!n.startsWith("Arceus-"));
+  if(!names.length) throw new Error("Aucun Pokémon disponible dans les sets Smogon");
   const res=await Promise.allSettled(Array.from({length:n},()=>makeFighter(pickRandom(names))));
   for(const r of res) if(r.status==="fulfilled") pool.push(r.value);
 }
@@ -199,7 +208,7 @@ async function generateNewRound(){
   }catch(e){
     console.error(e);
     $("msg").textContent="Impossible de charger les données.";
-    $("sky").textContent="Vérifie ta connexion puis réessaie.";
+    $("sky").textContent=e.message||"Vérifie ta connexion puis réessaie.";
     $("act").textContent="Réessayer";
   }
   state.loading=false;$("act").disabled=false;
