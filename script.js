@@ -26,7 +26,7 @@
 const SETS_URL="https://pkmn.github.io/smogon/data/sets/", FORMATS=["gen9ou","gen9uu","gen9ubers"];
 const API="https://pokeapi.co/api/v2/";
 const TYPE_FR={normal:"Normal",fire:"Feu",water:"Eau",electric:"Électrik",grass:"Plante",ice:"Glace",fighting:"Combat",poison:"Poison",ground:"Sol",flying:"Vol",psychic:"Psy",bug:"Insecte",rock:"Roche",ghost:"Spectre",dragon:"Dragon",dark:"Ténèbres",steel:"Acier",fairy:"Fée"};
-const FORM_FR={therian:"Totémique",alola:"d’Alola",galar:"de Galar",hisui:"de Hisui",paldea:"de Paldea",speed:"Vitesse",attack:"Attaque",defense:"Défense",wash:"Lavage",heat:"Chaleur",mow:"Tonte",frost:"Froid",fan:"Hélice",wellspring:"du Puits",hearthflame:"du Fourneau",cornerstone:"de la Pierre"};
+const FORM_FR={therian:"Totémique",alola:"d’Alola",galar:"de Galar",hisui:"de Hisui",paldea:"de Paldea",speed:"Vitesse",attack:"Attaque",defense:"Défense",wash:"Lavage",heat:"Chaleur",mow:"Tonte",frost:"Froid",fan:"Hélice",wellspring:"du Puits",hearthflame:"du Fourneau",cornerstone:"de la Pierre",crowned:"Couronné"};
 const ALIAS={"ogerpon-wellspring":"ogerpon-wellspring-mask","ogerpon-hearthflame":"ogerpon-hearthflame-mask","ogerpon-cornerstone":"ogerpon-cornerstone-mask","indeedee-f":"indeedee-female"};
 const slug=t=>t.toLowerCase().replace(/[’'.:%(),]/g,"").trim().replace(/\s+/g,"-");
 const one=v=>Array.isArray(v)?pickRandom(v):v;
@@ -186,11 +186,24 @@ function beep(notes){
   try{ac=ac||new AudioContext();notes.forEach((n,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type="square";o.frequency.value=n;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.12)})}catch(e){}
 }
 const F=s=>state["fighter"+s.toUpperCase()];
+// Part de l'image (0 à 1) qui est transparente sous le Pokémon
+function emptyBottom(img){
+  try{
+    const c=document.createElement("canvas"),w=c.width=img.naturalWidth,h=c.height=img.naturalHeight,x=c.getContext("2d");
+    x.drawImage(img,0,0);
+    const p=x.getImageData(0,0,w,h).data;
+    for(let i=p.length-1;i>=0;i-=4) if(p[i]>20) return (h-1-Math.floor(i/4/w))/h;
+  }catch(e){}
+  return 0;
+}
 function sprite(s){
   const f=F(s), img=$("img-"+s), P="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/", id=f.id, back=s==="a"?"back/":"";
   const urls=[P+"other/showdown/"+back+id+".gif",P+back+id+".png",P+id+".png"];
-  img.hidden=true;img.className="sp";img.alt=f.name;
-  img.onload=()=>{const still=!img.src.endsWith(".gif");img.style.height=Math.min(s==="a"?16:12,img.naturalHeight*(s==="a"?.19:.14)*(still?1.3:1))+"em";img.hidden=false};
+  img.hidden=true;img.className="sp";img.alt=f.name;img.crossOrigin="anonymous";img.style.marginBottom="";
+  img.onload=()=>{const still=!img.src.endsWith(".gif");img.style.height=Math.min(s==="a"?16:12,img.naturalHeight*(s==="a"?.19:.14)*(still?1.3:1))+"em";
+    // Les images fixes ont du vide sous les pieds : on redescend le Pokémon d'autant
+    img.style.marginBottom=still?-parseFloat(img.style.height)*emptyBottom(img)+"em":"";
+    img.hidden=false};
   img.onerror=()=>{if(urls.length) img.src=urls.shift()};
   img.src=urls.shift();
 }
