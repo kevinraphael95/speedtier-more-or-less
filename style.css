@@ -62,12 +62,5 @@ dialog{margin:auto;width:min(34rem,94vw);padding:1.3rem;border:4px solid #31566b
 .stage-grid span{background:#303c56;border-radius:.3rem;padding:.25rem;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
 @media(max-width:620px){.guide-content{grid-template-columns:1fr}.guide-card{font-size:.88rem}}
 
-/* Bulles façon jeu : comme en combat, celle du haut décrit le Pokémon de droite, celle du bas celui de gauche */
-.field{isolation:isolate}
-.hud{box-shadow:none}
-#hud-b{left:2.5em;right:auto;top:.8em;bottom:auto;border-radius:1.8em .3em 1.8em .3em}
-#hud-a{right:2.5em;left:auto;bottom:1.6em;top:auto;border-radius:.3em 1.8em .3em 1.8em}
-.hud::after{content:"";position:absolute;z-index:-1;top:calc(100% - 1.4em);height:2.3em;background:#48404f}
-#hud-b::after{left:2.5em;right:-2em;clip-path:polygon(0 0,calc(100% - 2.4em) 0,100% 100%,1.2em 100%)}
-#hud-a::after{right:2.5em;left:-2em;clip-path:polygon(2.4em 0,100% 0,calc(100% - 1.2em) 100%,0 100%)}
-@media(orientation:portrait){#hud-b{left:2%;top:.8em}#hud-a{right:2%;bottom:1.2em}}
+/* Bulles : deux coins arrondis en diagonale */
+#hud-a{border-radius:1.8em .3em 1.8em .3em}#hud-b{border-radius:.3em 1.8em .3em 1.8em}
