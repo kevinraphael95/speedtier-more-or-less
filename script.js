@@ -135,6 +135,8 @@ function priority(f){
   return p;
 }
 const signed=n=>n>0?"+"+n:""+n;
+// À priorité égale : Vive Griffe activée passe devant, Frein passe derrière (même sous Distorsion)
+const rank=f=>f.claw?1:f.abilityId==="stall"?-1:0;
 
 // ===== 4. NOUVELLE MANCHE =====
 const WEATHER_SET={drizzle:"rain",drought:"sun","orichalcum-pulse":"sun","sand-stream":"sand","snow-warning":"snow"};
@@ -204,7 +206,7 @@ function option(s,calc){
   const f=F(s), el=$("opt-"+s);
   el.style.setProperty("--t",TYPE_COLORS[f.types[0]]?.bg||"#556");
   const cell=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;
-  el.innerHTML=`<header><span>${f.name}</span><span>${f.types.join(" / ")}</span></header>`+(calc?`<div class="calc"><div><span>Priorité (${f.move.name})</span><b>${signed(priority(f))}</b></div>${calc.steps.map(x=>`<div><span>${x.label}</span><b>${x.value}</b></div>`).join("")}</div>`:`<div class="cells">${cell("Nature, EV, IV",[f.nature.name,f.ev,f.iv].join(", "))}${cell("Attaque",f.move.name)}${cell("Objet",f.item)}${cell("Talent",f.ability)}</div>`);
+  el.innerHTML=`<header><span>${f.name}</span><span>${f.types.join(" / ")}</span></header>`+(calc?`<div class="calc"><div><span>Priorité (${f.move.name})</span><b>${signed(priority(f))}</b></div>${f.claw?"<div><span>Vive Griffe s’active !</span><b>1er</b></div>":""}${f.abilityId==="stall"?"<div><span>Frein</span><b>dernier</b></div>":""}${calc.steps.map(x=>`<div><span>${x.label}</span><b>${x.value}</b></div>`).join("")}</div>`:`<div class="cells">${cell("Nature, EV, IV",[f.nature.name,f.ev,f.iv].join(", "))}${cell("Attaque",f.move.name)}${cell("Objet",f.item)}${cell("Talent",f.ability)}</div>`);
 }
 function updateHeaderUI(){$("score").textContent=state.score;$("streak").textContent=state.streak;$("best").textContent=state.bestStreak}
 function renderRound(){
@@ -225,8 +227,13 @@ function handleGuess(choice){
   const a=calculateSpeed(F("a"),100,state.global), b=calculateSpeed(F("b"),100,state.global);
   const prio=priority(F("a"))-priority(F("b"));
   // La priorité passe avant la Vitesse, même sous Distorsion
-  const d=prio||(a.finalSpeed-b.finalSpeed)*(state.global.trickRoom?-1:1), win=d>0?"a":d<0?"b":"tie", ok=choice===win;
-  state.score+=ok;state.streak=ok?state.streak+1:0;
+  // Vive Griffe : 1 chance sur 5, tirée au moment de la réponse
+  for(const s of SIDES) F(s).claw=F(s).itemId==="quick-claw"&&Math.random()<0.2;
+  const order=rank(F("a"))-rank(F("b"));
+  const d=prio||order||(a.finalSpeed-b.finalSpeed)*(state.global.trickRoom?-1:1), win=d>0?"a":d<0?"b":"tie", ok=choice===win;
+  const luck=!prio&&(F("a").claw||F("b").claw);
+  state.score+=ok;
+  if(ok) state.streak++; else if(!luck) state.streak=0;
   if(state.streak>state.bestStreak){state.bestStreak=state.streak;try{localStorage.setItem("speedtier_best_v2",state.bestStreak)}catch(e){}}
   updateHeaderUI();beep(ok?[523,659,784,1047]:[220,165]);
   const max=Math.max(a.finalSpeed,b.finalSpeed);
@@ -237,7 +244,8 @@ function handleGuess(choice){
     const bar=$("hud-"+s).querySelector(".bar i");
     requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width=c.finalSpeed/max*100+"%"));
   }
-  $("msg").textContent=(ok?"Bien joué ! ":"Raté ! ")+(win==="tie"?"Égalité parfaite.":F(win).name+" agit en premier"+(prio?" grâce à la priorité !":" !"));
+  $("msg").textContent=(ok?"Bien joué ! ":"Raté ! ")+(win==="tie"?"Égalité parfaite.":F(win).name+" agit en premier"+(prio?" grâce à la priorité !":F(win).claw?" grâce à Vive Griffe !":order?" à cause de Frein !":state.global.trickRoom?" grâce à Distorsion !":" !"));
+  if(!ok&&luck) $("msg").textContent+=" Série conservée.";
   $("sky").textContent=`${F("a").name} : ${a.finalSpeed}  /  ${F("b").name} : ${b.finalSpeed}`;
   $("act").textContent="Manche suivante";
 }
