@@ -64,3 +64,6 @@ dialog{margin:auto;width:min(34rem,94vw);padding:1.3rem;border:4px solid #31566b
 
 /* Bulles : deux coins arrondis en diagonale */
 #hud-a{border-radius:1.8em .3em 1.8em .3em}#hud-b{border-radius:.3em 1.8em .3em 1.8em}
+
+/* Cadre à taille fixe : la zone de texte prend la place à gauche du bouton */
+.talk>div{flex:1;min-width:0;max-height:100%;overflow:hidden}
