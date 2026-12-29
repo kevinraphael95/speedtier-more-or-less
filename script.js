@@ -1,26 +1,24 @@
-// =========================================================================
-    // 1. COULEURS DES TYPES POKÉMON (pour badges & monogrammes SVG)
-    // =========================================================================
-    const TYPE_COLORS = {
-      "Acier":    { bg: "#64748b", light: "#94a3b8" },
-      "Combat":   { bg: "#dc2626", light: "#f87171" },
-      "Dragon":   { bg: "#4f46e5", light: "#818cf8" },
-      "Eau":      { bg: "#0284c7", light: "#38bdf8" },
-      "Électrik": { bg: "#eab308", light: "#facc15" },
-      "Fée":      { bg: "#ec4899", light: "#f472b6" },
-      "Feu":      { bg: "#ea580c", light: "#fb923c" },
-      "Glace":    { bg: "#06b6d4", light: "#22d3ee" },
-      "Insecte":  { bg: "#65a30d", light: "#a3e635" },
-      "Normal":   { bg: "#71717a", light: "#a1a1aa" },
-      "Plante":   { bg: "#16a34a", light: "#4ade80" },
-      "Poison":   { bg: "#9333ea", light: "#c084fc" },
-      "Psy":      { bg: "#db2777", light: "#f472b6" },
-      "Roche":    { bg: "#a16207", light: "#ca8a04" },
-      "Sol":      { bg: "#b45309", light: "#f59e0b" },
-      "Spectre":  { bg: "#6d28d9", light: "#a78bfa" },
-      "Ténèbres": { bg: "#3f3f46", light: "#71717a" },
-      "Vol":      { bg: "#0ea5e9", light: "#7dd3fc" }
-    };
+// ===== 1. COULEURS DES TYPES POKÉMON =====
+const TYPE_COLORS = {
+  "Acier":    { bg: "#64748b", light: "#94a3b8" },
+  "Combat":   { bg: "#dc2626", light: "#f87171" },
+  "Dragon":   { bg: "#4f46e5", light: "#818cf8" },
+  "Eau":      { bg: "#0284c7", light: "#38bdf8" },
+  "Électrik": { bg: "#eab308", light: "#facc15" },
+  "Fée":      { bg: "#ec4899", light: "#f472b6" },
+  "Feu":      { bg: "#ea580c", light: "#fb923c" },
+  "Glace":    { bg: "#06b6d4", light: "#22d3ee" },
+  "Insecte":  { bg: "#65a30d", light: "#a3e635" },
+  "Normal":   { bg: "#71717a", light: "#a1a1aa" },
+  "Plante":   { bg: "#16a34a", light: "#4ade80" },
+  "Poison":   { bg: "#9333ea", light: "#c084fc" },
+  "Psy":      { bg: "#db2777", light: "#f472b6" },
+  "Roche":    { bg: "#a16207", light: "#ca8a04" },
+  "Sol":      { bg: "#b45309", light: "#f59e0b" },
+  "Spectre":  { bg: "#6d28d9", light: "#a78bfa" },
+  "Ténèbres": { bg: "#3f3f46", light: "#71717a" },
+  "Vol":      { bg: "#0ea5e9", light: "#7dd3fc" }
+};
 
 // ===== 2. DONNÉES EN LIGNE : sets Smogon (via pkmn) + PokéAPI =====
 const SETS_URL="https://pkmn.github.io/smogon/data/sets/", FORMATS=["gen9ou","gen9uu","gen9ubers"];
@@ -102,27 +100,36 @@ function stat(f,k){
   const s=SHORT[k], mult=f.nature.up===k&&f.nature.down!==k?1.1:f.nature.down===k&&f.nature.up!==k?0.9:1;
   return Math.floor((2*f.base[k]+(f.ivs[s]??31)+Math.floor((f.evs[s]||0)/4)+5)*mult);
 }
+const stageMult=n=>n>0?(2+n)/2:2/(2-n);
 function protoActive(f,g){
   const proto=f.abilityId==="protosynthesis", quark=f.abilityId==="quark-drive";
   if(!proto&&!quark) return false;
   if(f.itemId!=="booster-energy"&&!(proto&&g.weather==="sun")&&!(quark&&g.terrain==="electric")) return false;
-  return ["attack","defense","special-attack","special-defense"].every(k=>stat(f,k)<stat(f,"speed"));
+  // La Vitesse compte avec son boost ou son malus
+  const speed=Math.floor(stat(f,"speed")*stageMult(f.stage));
+  return ["attack","defense","special-attack","special-defense"].every(k=>stat(f,k)<speed);
 }
 const WEATHER_SPEED={"swift-swim":"rain",chlorophyll:"sun","sand-rush":"sand","slush-rush":"snow"};
 const boosted=(f,g)=>WEATHER_SPEED[f.abilityId]===g.weather||(f.abilityId==="surge-surfer"&&g.terrain==="electric");
 
 function calculateSpeed(f,level,g){
-  let current=stat(f,"speed");
+  let current=stat(f,"speed"), base=current, chain=1;
   const rawStat=current, steps=[{label:`Stat brute (Base ${f.baseSpeed}, ${f.ev} EV, ${f.iv} IV, ${f.nature.name})`,value:current}];
-  const apply=(m,label)=>{current=Math.floor(current*m);steps.push({label:`${label} (×${+m.toFixed(2)})`,value:current})};
-  if(f.stage) apply(f.stage>0?(2+f.stage)/2:2/(2-f.stage),`Boost Vitesse ${f.stage>0?"+":""}${f.stage}`);
+  const step=(label,m)=>steps.push({label:`${label} (×${+m.toFixed(2)})`,value:current});
+  // Comme en jeu : les crans d'abord, puis les bonus cumulés et arrondis une seule fois
+  const apply=(m,label)=>{chain*=m;current=Math.ceil(base*chain-0.5);step(label,m)};
+  if(f.stage){
+    const m=stageMult(f.stage);
+    base=current=Math.floor(current*m);
+    step(`Boost Vitesse ${signed(f.stage)}`,m);
+  }
   if(boosted(f,g)) apply(2,f.ability);
   if(protoActive(f,g)) apply(1.5,f.ability);
   if(f.itemId==="choice-scarf") apply(1.5,f.item);
   if(f.itemId==="iron-ball") apply(0.5,f.item);
   if(f.tailwind) apply(2,"Vent Arrière allié");
   if(f.paralyzed&&f.abilityId==="quick-feet") apply(1.5,f.ability);
-  else if(f.paralyzed) apply(0.5,"Paralysie");
+  else if(f.paralyzed){current=Math.floor(current*0.5);step("Paralysie",0.5)}
   return {rawStat,finalSpeed:Math.max(1,current),steps};
 }
 
@@ -131,7 +138,8 @@ function priority(f){
   if(f.abilityId==="prankster"&&f.move.cls==="status") p+=1;
   if(f.abilityId==="gale-wings"&&f.move.type==="flying") p+=1;
   if(f.abilityId==="triage"&&f.move.heals) p+=3;
-  if(f.move.id==="grassy-glide"&&state.global.terrain==="grassy") p+=1;
+  const grounded=!f.types.includes("Vol")&&f.abilityId!=="levitate"&&f.itemId!=="air-balloon";
+  if(f.move.id==="grassy-glide"&&state.global.terrain==="grassy"&&grounded) p+=1;
   return p;
 }
 const signed=n=>n>0?"+"+n:""+n;
@@ -208,8 +216,8 @@ function sprite(s){
   img.src=urls.shift();
 }
 function hud(s,calc){
-  const f=F(s), w=state.global.weather, t=[];
-  if(f.stage) t.push([`Vitesse ${f.stage>0?"+":""}${f.stage}`,f.stage<0]);
+  const f=F(s), t=[];
+  if(f.stage) t.push([`Vitesse ${signed(f.stage)}`,f.stage<0]);
   if(f.paralyzed) t.push(["PAR",true]);
   if(f.tailwind) t.push(["Vent Arrière"]);
   if(boosted(f,state.global)||protoActive(f,state.global)) t.push([f.ability]);
