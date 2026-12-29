@@ -7,8 +7,8 @@
 <div class="field"><div class="base b"></div><div class="base a"></div><img class="sp" id="img-b" alt=""><img class="sp" id="img-a" alt=""><div class="fx"></div><div class="hud" id="hud-b"></div><div class="hud" id="hud-a"></div></div>
 <div class="talk"><div aria-live="polite"><div id="msg"></div><div id="sky"></div></div><button id="act"></button></div>
 <div class="menu"><button class="opt" id="opt-a"></button><button class="opt" id="opt-b"></button></div></div></main>
-<footer>Flèches pour choisir (bas : égalité), Espace pour continuer. Projet de fan non officiel, sprites © Nintendo / Game Freak.</footer>
-<dialog id="rules"><h2>Règles</h2><p>Choisis le Pokémon qui attaque en premier. Sous Distorsion, c’est le plus lent. Tous les Pokémon sont au niveau 100.</p><p>Stat : (((2×Base + EV/4 + IV) × 100 / 100) + 5) × Nature, puis boosts, talents, objet, Vent Arrière et paralysie.</p><form method="dialog"><button>Fermer</button></form></dialog>
+<footer>Flèches pour choisir (bas : égalité), Espace pour continuer. Projet de fan non officiel. Données : <a href="https://pokeapi.co">PokéAPI</a> et <a href="https://www.smogon.com">Smogon</a> (via pkmn). Sprites © Nintendo / Game Freak.</footer>
+<dialog id="rules"><h2>Règles</h2><p>Choisis le Pokémon qui agit en premier. La priorité de l’attaque passe avant la Vitesse. À priorité égale, sous Distorsion, c’est le plus lent. Tous les Pokémon sont au niveau 100.</p><p>Stat : (((2×Base + EV/4 + IV) × 100 / 100) + 5) × Nature, puis boosts, talents, objet, Vent Arrière et paralysie.</p><form method="dialog"><button>Fermer</button></form></dialog>
 <dialog id="guide"><form method="dialog" class="guide-head"><h2>Guide express</h2><button>Fermer</button></form>
   <div class="guide-content">
     <section class="guide-card">
@@ -30,9 +30,13 @@
       <p class="tip">Les multiplicateurs se cumulent : regarde les étapes du calcul après avoir répondu pour comprendre le résultat.</p>
     </section>
     <section class="guide-card">
-      <h2>Qui attaque en premier ?</h2>
-      <ol><li>En temps normal, le Pokémon avec la Vitesse finale la plus élevée attaque d'abord.</li><li>Sous <strong>Distorsion</strong>, l'ordre est inversé : le plus lent attaque d'abord.</li><li>À Vitesse égale, cette simulation affiche une égalité.</li></ol>
-      <p class="tip"><strong>Attention :</strong> dans les vrais combats Pokémon, la priorité du mouvement passe avant la Vitesse. Une attaque de priorité +1 agit avant une attaque de priorité 0, même si son utilisateur est plus lent. À priorité identique, la Vitesse départage les Pokémon (sauf effets particuliers). Les priorités des attaques ne sont pas simulées ici : SpeedTier compare uniquement la Vitesse.</p>
+      <h2>Qui agit en premier ?</h2>
+      <ol><li>La <strong>priorité</strong> de l’attaque : la plus haute passe d’abord, quelle que soit la Vitesse.</li><li>À priorité égale, la Vitesse finale la plus élevée.</li><li>Sous <strong>Distorsion</strong>, le plus lent d’abord, mais seulement à priorité égale.</li><li>Même priorité et même Vitesse : égalité (tirée au sort en vrai combat).</li></ol>
+    </section>
+    <section class="guide-card">
+      <h2>Priorités courantes</h2>
+      <ul><li><strong>+4</strong> : Abri.</li><li><strong>+3</strong> : Bluff.</li><li><strong>+2</strong> : Vitesse Extrême, Poudre Fureur.</li><li><strong>+1</strong> : Aqua-Jet, Coup Bas, Éclats Glace, Sheauriken, Onde Vide, Gliss’Herbe (sur champ herbu).</li><li><strong>0</strong> : toutes les autres.</li></ul>
+      <p class="tip">Farceur donne +1 aux attaques de statut (ex. Provoc). Coup Bas est considéré comme réussi : ses conditions d’échec ne sont pas simulées.</p>
     </section>
   </div>
 </dialog>
