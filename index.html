@@ -3,6 +3,34 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="top"><strong>SpeedTier</strong><span>Score <b id="score">0</b> &nbsp; Série <b id="streak">0</b> &nbsp; Record <b id="best">0</b></span><span><button id="sound">Son : oui</button><button id="help">Règles</button></span></div>
+<details class="guide">
+  <summary><span>Guide express</span><small>Natures · EV / IV · boosts · priorités</small></summary>
+  <div class="guide-content">
+    <section class="guide-card">
+      <h2>Nature : le petit multiplicateur</h2>
+      <p>La nature modifie une statistique de <strong>10 %</strong>. Pour la Vitesse :</p>
+      <ul><li><strong class="up">Timide / Jovial</strong> : ×1,1 (+10 % Vitesse).</li><li><strong>Modeste / Rigide / Malin</strong> : ×1 (neutre en Vitesse).</li><li><strong class="down">Brave / Relax / Discret</strong> : ×0,9 (−10 % Vitesse).</li></ul>
+      <p class="tip">Astuce : Timide convient généralement aux attaquants spéciaux rapides ; Jovial aux attaquants physiques rapides.</p>
+    </section>
+    <section class="guide-card">
+      <h2>EV et IV : les points de Vitesse</h2>
+      <ul><li><strong>IV</strong> : potentiel individuel, de 0 à 31. À 31, le Pokémon a le maximum ; à 0, il a le minimum.</li><li><strong>EV</strong> : points d'entraînement, jusqu'à 252 dans une statistique. À niveau 100, 4 EV apportent généralement 1 point de statistique.</li></ul>
+      <p class="tip">Repères : 252 EV = investissement maximal ; 0 EV = aucun investissement. Un IV de 0 peut être volontaire pour les Pokémon lents, notamment sous Distorsion.</p>
+    </section>
+    <section class="guide-card">
+      <h2>Boosts et malus de Vitesse</h2>
+      <p>Les changements de statistique vont de −6 à +6 :</p>
+      <div class="stage-grid"><span>−2 : ×0,5</span><span>−1 : ×0,67</span><span>+1 : ×1,5</span><span>+2 : ×2</span><span>+3 : ×2,5</span><span>+6 : ×4</span></div>
+      <ul><li><strong>Mouchoir Choix</strong> : ×1,5.</li><li><strong>Balle Fer</strong> : ×0,5.</li><li><strong>Vent Arrière</strong> : ×2.</li><li><strong>Paralysie</strong> : ×0,5 dans cette simulation.</li><li><strong>Glissade / Chlorophylle / Baigne Sable</strong> sous leur météo : ×2.</li><li><strong>Paléosynthèse / Charge Quantique</strong> : le Booster d'Énergie ou le soleil peut donner ×1,5 si la Vitesse est la statistique favorisée, selon les cas simulés.</li></ul>
+      <p class="tip">Les multiplicateurs se cumulent : regarde les étapes du calcul après avoir répondu pour comprendre le résultat.</p>
+    </section>
+    <section class="guide-card">
+      <h2>Qui attaque en premier ?</h2>
+      <ol><li>En temps normal, le Pokémon avec la Vitesse finale la plus élevée attaque d'abord.</li><li>Sous <strong>Distorsion</strong>, l'ordre est inversé : le plus lent attaque d'abord.</li><li>À Vitesse égale, cette simulation affiche une égalité.</li></ol>
+      <p class="tip"><strong>Attention :</strong> dans les vrais combats Pokémon, la priorité du mouvement passe avant la Vitesse. Une attaque de priorité +1 agit avant une attaque de priorité 0, même si son utilisateur est plus lent. À priorité identique, la Vitesse départage les Pokémon (sauf effets particuliers). Les priorités des attaques ne sont pas simulées ici : SpeedTier compare uniquement la Vitesse.</p>
+    </section>
+  </div>
+</details>
 <main class="game"><div class="screen" id="screen">
 <div class="field"><div class="base b"></div><div class="base a"></div><img class="sp" id="img-b" alt=""><img class="sp" id="img-a" alt=""><div class="fx"></div><div class="hud" id="hud-b"></div><div class="hud" id="hud-a"></div></div>
 <div class="talk"><div aria-live="polite"><div id="msg"></div><div id="sky"></div></div><button id="act"></button></div>
