@@ -321,6 +321,7 @@ footer {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  overflow: hidden;
 }
 .cells small {
   color: #50566a;
@@ -328,9 +329,10 @@ footer {
   line-height: 1.15;
 }
 .cells b {
-  font-size: 1.4em;
+  font-size: 1.25em;
   font-weight: 800;
   line-height: 1.15;
+  white-space: nowrap;
 }
 .calc {
   flex: 1;
