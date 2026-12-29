@@ -567,60 +567,50 @@ dialog p {
 
 /* ===== 11. Version téléphone ===== */
 @media (orientation: portrait) {
-  /* Remonte le jeu en haut (plus de vide noir) */
-  body {
-    justify-content: flex-start;
-    padding-top: 0.6rem;
-    padding-bottom: 0.6rem;
-  }
+  body { justify-content: flex-start; padding: 0.5rem 0; }
 
-  /* Barre du haut plus compacte et boutons plus petits */
-  .top {
-    padding: 0.3rem 0.6rem;
-    gap: 0.35rem;
-  }
-  .top button {
-    padding: 0.1rem 0.55rem;
-    margin-left: 0.2rem;
-    font-size: 0.85rem;
-  }
+  /* Barre du haut : boutons plus gros, sur toute la largeur */
+  .top { justify-content: center; padding: 0.45rem 0.6rem; font-size: 1.05rem; }
+  .top > span:last-child { display: flex; width: 100%; gap: 0.4rem; }
+  .top button { flex: 1; margin: 0; padding: 0.55rem 0; font-size: 1.05rem; }
 
-  /* Zone de combat plus basse */
-  .field { height: 21em; }
-  .sp { scale: 0.65; transform-origin: 50% 100%; }
-  .base.a { left: 0; bottom: -1.5em; width: 17em; height: 5em; }
-  .base.b { right: 3%; bottom: 11em; width: 13em; height: 3.6em; }
-  #img-a { left: 24%; bottom: 0.3em; }
-  #img-b { bottom: 12.5em; }
+  /* Textes plus gros partout dans le jeu */
+  .screen { position: relative; font-size: 3.55cqw; }
 
-  /* Chaque bulle à côté de son Pokémon */
-  .hud { width: 17em; }
-  #hud-b {
-    left: 0.6em; top: 0.6em;
-    right: auto; bottom: auto;
-  }
-  #hud-a {
-    right: 0.6em; bottom: 0.6em;
-    left: auto; top: auto;
-  }
+  /* Terrain */
+  .field { height: 17em; }
+  .sp { scale: 0.55; transform-origin: 50% 100%; }
+  .base.a { left: 0; bottom: -1.2em; width: 14em; height: 4em; }
+  .base.b { right: 3%; bottom: 9em; width: 10.5em; height: 3em; }
+  #img-a { left: 24%; bottom: 0.2em; }
+  #img-b { bottom: 10em; }
+  .hud { width: 14.5em; padding: 0.3em 0.7em 0.45em; }
+  .row b { font-size: 1.15em; white-space: normal; line-height: 1.1; }
+  #hud-b { left: 0.5em; top: 0.5em; right: auto; bottom: auto; }
+  #hud-a { right: 0.5em; bottom: 0.5em; left: auto; top: auto; }
 
-  /* Message plus compact */
-  .talk { height: 6.6em; gap: 0.2em; }
+  /* Message */
+  .talk { height: auto; min-height: 4.6em; padding: 0.3em 0.6em; justify-content: center; text-align: center; }
   .talk > div { flex: none; width: 100%; }
+
+  /* Les trois choix l'un sous l'autre */
+  .menu { grid-template-columns: 1fr; gap: 0.5em; padding-bottom: 4.6em; }
   .talk button {
-    height: 2.1em;
+    position: absolute;
+    left: 0.45em;
+    right: 0.45em;
+    bottom: 0.45em;
     width: auto;
-    padding: 0 1.4em;
+    height: 3.6em;
+    font-size: 1.15em;
+    border-radius: 0.8em;
   }
-
-  /* Les deux choix l'un sur l'autre */
-  .menu { grid-template-columns: 1fr; }
   .opt { min-height: 0; }
-  .opt header { font-size: 1.05em; }
+  .opt header { font-size: 1.25em; padding: 0.3em 0.7em; }
   .cells { grid-template-columns: 1fr 1fr; }
-  .cells small { font-size: 0.78em; }
-  .cells b { font-size: 1.05em; }
+  .cells small { font-size: 0.95em; }
+  .cells b { font-size: 1.15em; white-space: normal; }
+  .calc { font-size: 1.1em; }
 
-  /* Pied de page plus discret */
-  footer { font-size: 0.62rem; }
+  footer { font-size: 0.75rem; padding: 0 0.6rem; }
 }
