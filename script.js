@@ -210,6 +210,38 @@
     // 5. GÉNÉRATION D'UNE NOUVELLE MANCHE
     // =========================================================================
     const SETS={"Regieleki":[["Timide",252,"Orbe Vie",31],["Timide",252,"Ceinture Force",31],["Modeste",252,"Lunettes Choix",31]],"Deoxys-S":[["Timide",252,"Ceinture Force",31],["Jovial",252,"Ceinture Force",31],["Timide",252,"Orbe Vie",31]],"Dragapult":[["Timide",252,"Lunettes Choix",31],["Jovial",252,"Mouchoir Choix",31],["Jovial",252,"Orbe Vie",31]],"Barraskewda":[["Rigide",252,"Orbe Vie",31],["Jovial",252,"Mouchoir Choix",31]],"Flutter Mane":[["Timide",252,"Énergie Booster",31],["Timide",252,"Lunettes Choix",31],["Modeste",252,"Mouchoir Choix",31],["Modeste",252,"Ceinture Force",31]],"Chien-Pao":[["Jovial",252,"Ceinture Force",31],["Jovial",252,"Orbe Vie",31]],"Koraidon":[["Jovial",252,"Mouchoir Choix",31],["Jovial",252,"Orbe Vie",31],["Rigide",252,"Orbe Vie",31]],"Miraidon":[["Timide",252,"Mouchoir Choix",31],["Modeste",252,"Lunettes Choix",31]],"Greninja":[["Timide",252,"Orbe Vie",31],["Timide",252,"Mouchoir Choix",31],["Jovial",252,"Ceinture Force",31]],"Roaring Moon":[["Jovial",252,"Mouchoir Choix",31],["Rigide",252,"Orbe Vie",31],["Jovial",252,"Grosses Bottes",31]],"Iron Valiant":[["Timide",252,"Énergie Booster",31],["Jovial",252,"Orbe Vie",31],["Timide",252,"Mouchoir Choix",31]],"Tornadus":[["Timide",252,"Grosses Bottes",31],["Timide",252,"Restes",31],["Timide",252,"Ceinture Force",31]],"Garchomp":[["Jovial",252,"Mouchoir Choix",31],["Jovial",252,"Casque Brut",31],["Malin",0,"Casque Brut",31]],"Urshifu":[["Jovial",252,"Mouchoir Choix",31],["Rigide",252,"Orbe Vie",31]],"Landorus-T":[["Jovial",252,"Mouchoir Choix",31],["Malin",0,"Restes",31],["Jovial",252,"Grosses Bottes",31]],"Great Tusk":[["Jovial",252,"Grosses Bottes",31],["Jovial",252,"Mouchoir Choix",31],["Malin",0,"Restes",31]],"Rillaboom":[["Rigide",44,"Veste de Combat",31],["Jovial",252,"Mouchoir Choix",31],["Rigide",252,"Orbe Vie",31]],"Gholdengo":[["Timide",252,"Mouchoir Choix",31],["Modeste",252,"Lunettes Choix",31],["Modeste",44,"Veste de Combat",31]],"Dragonite":[["Rigide",252,"Grosses Bottes",31],["Jovial",252,"Ceinture Force",31]],"Incineroar":[["Malin",0,"Restes",31],["Rigide",44,"Veste de Combat",31],["Jovial",252,"Grosses Bottes",31]],"Kingambit":[["Rigide",252,"Restes",31],["Brave",0,"Veste de Combat",0],["Jovial",252,"Ceinture Force",31]],"Ursaluna":[["Rigide",44,"Restes",31],["Brave",0,"Casque Brut",0],["Relax",0,"Balle Fer",0]],"Amoonguss":[["Relax",0,"Restes",0],["Malin",0,"Casque Brut",31],["Discret",0,"Balle Fer",0]],"Hatterene":[["Discret",0,"Restes",0],["Modeste",0,"Ceinture Force",31],["Relax",0,"Balle Fer",0]],"Torkoal":[["Discret",0,"Grosses Bottes",0],["Modeste",0,"Lunettes Choix",31],["Relax",0,"Restes",0]]};
+// Attaques apprises par chaque Pokémon, toutes de priorité 0 : [physiques, spéciales]
+const MOVES={
+"Regieleki":[["Tour Rapide"],["Tonnerre","Change Éclair","Voltageôle"]],
+"Deoxys-S":[["Surpuissance"],["Psycho Boost","Psyko","Laser Glace"]],
+"Dragapult":[["Draco-Flèches","Demi-Tour"],["Draco-Météore","Ball'Ombre","Lance-Flammes"]],
+"Barraskewda":[["Aqua-Brèche","Close Combat","Psycho-Croc"],[]],
+"Flutter Mane":[[],["Pouvoir Lunaire","Ball'Ombre","Éclat Magique"]],
+"Chien-Pao":[["Chute Glace","Lame Sainte","Mâchouille"],[]],
+"Koraidon":[["Close Combat","Boutefeu","Colère"],[]],
+"Miraidon":[[],["Draco-Météore","Tonnerre","Change Éclair"]],
+"Greninja":[["Demi-Tour","Triple Axel","Tranche-Nuit"],["Hydrocanon","Vibrobscur","Laser Glace"]],
+"Roaring Moon":[["Colère","Sabotage","Acrobatie"],[]],
+"Iron Valiant":[["Close Combat","Choc Émotionnel","Sabotage"],["Pouvoir Lunaire","Aurasphère"]],
+"Tornadus":[[],["Vent Violent","Exploforce","Vibrobscur"]],
+"Garchomp":[["Séisme","Draco-Griffe","Lame de Roc"],[]],
+"Urshifu":[["Torrent de Coups","Close Combat","Demi-Tour"],[]],
+"Landorus-T":[["Séisme","Demi-Tour","Lame de Roc"],[]],
+"Great Tusk":[["Close Combat","Séisme","Sabotage"],[]],
+"Rillaboom":[["Martobois","Sabotage","Demi-Tour"],[]],
+"Gholdengo":[[],["Ruée d'Or","Ball'Ombre","Exploforce"]],
+"Dragonite":[["Colère","Séisme","Poing de Feu"],[]],
+"Incineroar":[["Boutefeu","Sabotage","Dark Lariat"],[]],
+"Kingambit":[["Tête de Fer","Sabotage"],[]],
+"Ursaluna":[["Façade","Séisme","Poing de Feu"],[]],
+"Amoonguss":[[],["Giga-Sangsue","Bomb-Beurk"]],
+"Hatterene":[[],["Psyko","Éclat Magique","Feu Ensorcelé"]],
+"Torkoal":[[],["Lance-Flammes","Canicule","Éruption"]]
+};
+function pickMove(name,nature){
+  const [phys,spec]=MOVES[name], wanted=["Timide","Modeste","Discret"].includes(nature)?spec:phys;
+  return pickRandom(wanted.length?wanted:phys.concat(spec));
+}
     function buildFighter(poke) {
       const [nat, ev, item, iv] = pickRandom(SETS[poke.name]);
       const nature = NATURES.find(n => n.name === nat);
@@ -229,6 +261,7 @@
         baseSpeed: poke.baseSpeed,
         types: poke.types,
         ability,
+        move: pickMove(poke.name, nat),
         item,
         nature,
         ev,
@@ -312,7 +345,7 @@ function option(s,calc){
   const f=F(s), el=$("opt-"+s);
   el.style.setProperty("--t",TYPE_COLORS[f.types[0]]?.bg||"#556");
   const cell=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;
-  el.innerHTML=`<header><span>${nom(f)}</span><span>${f.types.join(" / ")}</span></header>`+(calc?`<div class="calc">${calc.steps.map(x=>`<div><span>${x.label}</span><b>${x.value}</b></div>`).join("")}</div>`:`<div class="cells">${cell("Nature",f.nature.name)}${cell("EV / IV",f.ev+" / "+f.iv)}${cell("Objet",f.item)}${cell("Talent",f.ability)}</div>`);
+  el.innerHTML=`<header><span>${nom(f)}</span><span>${f.types.join(" / ")}</span></header>`+(calc?`<div class="calc">${calc.steps.map(x=>`<div><span>${x.label}</span><b>${x.value}</b></div>`).join("")}</div>`:`<div class="cells">${cell("Nature, EV, IV",[f.nature.name,f.ev,f.iv].join(", "))}${cell("Attaque",f.move)}${cell("Objet",f.item)}${cell("Talent",f.ability)}</div>`);
 }
 function updateHeaderUI(){$("score").textContent=state.score;$("streak").textContent=state.streak;$("best").textContent=state.bestStreak}
 function renderRound(){
@@ -349,9 +382,10 @@ function handleGuess(choice){
 for(const s of SIDES){$("opt-"+s).onclick=$("img-"+s).onclick=()=>handleGuess(s)}
 $("act").onclick=()=>state.roundActive?handleGuess("tie"):generateNewRound();
 $("sound").onclick=()=>{mute=!mute;$("sound").textContent="Son : "+(mute?"non":"oui")};
+$("guide-btn").onclick=()=>$("guide").showModal();
 $("help").onclick=()=>$("rules").showModal();
 document.addEventListener("keydown",e=>{
-  if($("rules").open||e.repeat) return;
+  if($("rules").open||$("guide").open||e.repeat) return;
   const k={ArrowLeft:"a",ArrowRight:"b",ArrowDown:"tie"}[e.key];
   if(k&&state.roundActive){e.preventDefault();handleGuess(k)}
   else if(e.key===" "&&!state.roundActive){e.preventDefault();generateNewRound()}
