@@ -166,16 +166,30 @@ function quick(f){
 
 // ===== 4. NOUVELLE MANCHE =====
 const WEATHER_SET={drizzle:"rain",drought:"sun","orichalcum-pulse":"sun","sand-stream":"sand","snow-warning":"snow"};
+const PRIMARY_WEATHER={"primordial-sea":"rain","desolate-land":"sun","delta-stream":"strong-winds"};
 const TERRAIN_SET={"grassy-surge":"grassy","electric-surge":"electric","hadron-engine":"electric"};
 function fieldFor(x,y,base){
-  // Le plus rapide se déclenche en premier, l'autre écrase (inversé sous Distorsion)
+  // Ordre d'activation : du plus rapide au plus lent (inversé sous Distorsion) ; le dernier écrase
   const neutral={weather:"none",terrain:"none"};
   const diff=calculateSpeed(x,100,neutral).finalSpeed-calculateSpeed(y,100,neutral).finalSpeed;
   const xLast=diff===0?Math.random()<0.5:(diff<0)!==base.trickRoom;
-  const [last,first]=xLast?[x,y]:[y,x];
-  const find=map=>map[last.abilityId]||map[first.abilityId];
+  const order=xLast?[y,x]:[x,y];
+  let weather=base.weather||"none";
+  let terrain=base.terrain||"none";
+  let lockedWeather=false;
+  for(const f of order){
+    if(PRIMARY_WEATHER[f.abilityId]){
+      weather=PRIMARY_WEATHER[f.abilityId];
+      lockedWeather=true;
+    }else if(!lockedWeather&&WEATHER_SET[f.abilityId]){
+      weather=WEATHER_SET[f.abilityId];
+    }
+    if(TERRAIN_SET[f.abilityId]){
+      terrain=TERRAIN_SET[f.abilityId];
+    }
+  }
   const noWeather=[x,y].some(f=>f.abilityId==="cloud-nine"||f.abilityId==="air-lock");
-  return {...base,weather:find(WEATHER_SET)||base.weather,terrain:find(TERRAIN_SET)||"none",noWeather};
+  return {...base,weather,terrain,noWeather};
 }
 const pool=[];
 async function fill(n){
@@ -193,8 +207,15 @@ async function generateNewRound(){
     if(!SETS) await loadSets();
     for(let i=0;i<3&&pool.length<8;i++) await fill(8-pool.length);
     if(pool.length<2) throw new Error("PokéAPI injoignable");
-    const roll=Math.random();
-    const base={weather:roll<0.2?"rain":roll<0.35?"sun":roll<0.43?"sand":roll<0.5?"snow":"none",trickRoom:Math.random()<0.22};
+    const wRoll=Math.random(), tRoll=Math.random();
+    const base={
+      // Météo résiduelle (~12 % : 5 % pluie, 4 % soleil, 1.5 % sable, 1.5 % neige)
+      weather:wRoll<0.05?"rain":wRoll<0.09?"sun":wRoll<0.105?"sand":wRoll<0.12?"snow":"none",
+      // Terrain résiduel (~7 % : 3.5 % herbu, 3.5 % électrifié)
+      terrain:tRoll<0.035?"grassy":tRoll<0.07?"electric":"none",
+      // Distorsion résiduelle (~5 %)
+      trickRoom:Math.random()<0.05
+    };
     // Duel serré : parmi les Pokémon chargés, l'adversaire à la Vitesse la plus proche
     const first=pool.shift();
     const gap=f=>{const g=fieldFor(first,f,base),a=calculateSpeed(first,100,g).finalSpeed,b=calculateSpeed(f,100,g).finalSpeed;return Math.max(a,b)/Math.min(a,b)};
@@ -276,7 +297,7 @@ function renderRound(){
   sc.classList.remove("go");void sc.offsetWidth;sc.classList.add("go");
   for(const s of SIDES){sprite(s);hud(s);option(s);$("opt-"+s).className="opt"}
   $("msg").textContent="Qui agit en premier ?";
-  $("sky").textContent={rain:"Il pleut.",sun:"Le soleil brille fort.",sand:"Une tempête de sable fait rage.",snow:"Il neige."}[state.global.weather]||"Ciel dégagé.";
+  $("sky").textContent={rain:"Il pleut.",sun:"Le soleil brille fort.",sand:"Une tempête de sable fait rage.",snow:"Il neige.","strong-winds":"Des vents violents soufflent."}[state.global.weather]||"Ciel dégagé.";
   $("sky").textContent+={grassy:" Champ herbu.",electric:" Champ électrifié."}[state.global.terrain]||"";
   if(state.global.noWeather&&state.global.weather!=="none") $("sky").textContent+=" Effets de la météo annulés.";
   if(state.global.trickRoom) $("sky").textContent+=" Distorsion : le plus lent passe en premier !";
