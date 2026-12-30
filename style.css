@@ -58,12 +58,29 @@ button:focus-visible {
   border-radius: 0.8rem;
 }
 .top button {
-  margin-left: 0.4rem;
+  margin-left: 0;
   padding: 0.15rem 0.8rem;
   color: #222630;
   background: #f8f8e8;
   border: 0;
   border-radius: 2em;
+}
+.top > strong {
+  font-size: 1.1rem;
+}
+.top > span:first-of-type {
+  color: #dbe4f5;
+  font-size: 0.9rem;
+}
+.top > span:first-of-type b {
+  color: #ffdc78;
+}
+.top > span:last-child {
+  display: flex;
+  gap: 0.4rem;
+}
+footer a {
+  color: inherit;
 }
 footer {
   color: #7d8398;
@@ -275,12 +292,14 @@ footer {
 .opt header {
   display: flex;
   justify-content: space-between;
-  padding: 0.2em 0.9em;
+  padding: 0.2em 0.7em;
   color: #fff;
   background: var(--t);
   font-size: 1.35em;
   font-weight: 800;
   text-shadow: 0.08em 0.08em #0008;
+  align-items: center;
+  line-height: 1.2;
 }
 .cells {
   flex: 1;
@@ -304,10 +323,11 @@ footer {
   line-height: 1.15;
 }
 .cells b {
-  font-size: 1.25em;
+  font-size: 1.2em;
   font-weight: 800;
   line-height: 1.15;
   white-space: nowrap;
+  color: #222630;
 }
 .calc {
   flex: 1;
@@ -514,9 +534,9 @@ dialog button {
   /* Choix : l'un sous l'autre */
   .menu { grid-template-columns: 1fr; gap: 0.35em; padding-bottom: 3.8em; }
   .opt { min-height: 0; }
-  .opt header { padding: 0.3em 0.7em; font-size: 1.25em; }
+  .opt header { padding: 0.2em 0.7em; font-size: 1.25em; }
   .cells small { font-size: 0.95em; }
-  .cells b { font-size: 1.15em; white-space: normal; }
+  .cells b { font-size: 1.2em; white-space: normal; }
   .calc { font-size: 1.1em; }
 }
 
