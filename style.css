@@ -16,18 +16,19 @@
   padding: 0;
 }
 :root {
-  --largeur: min(98vw, (100vh - 6rem) * 1.65);
+  --largeur: min(98vw, (100dvh - 6rem) * 1.65);
 }
 body {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.5vh;
+  justify-content: flex-start;
+  gap: 0.5rem;
   background: #0e1018;
   color: #222630;
   font-family: Nunito, system-ui, sans-serif;
+  padding: 0.4rem 0;
 }
 button {
   font: inherit;
@@ -215,7 +216,7 @@ footer {
   gap: 1em;
   height: 4.4em;
   margin: 0.3em;
-  padding: 0 1.2em;
+  padding: 0.3em 1.2em;
   color: #fff;
   background: #31566b;
   border: 0.3em solid #e8e8e0;
@@ -340,8 +341,27 @@ dialog {
   border-radius: 0.8rem;
   line-height: 1.5;
 }
-dialog p {
-  margin: 0.6rem 0;
+dialog::backdrop {
+  background: #000a;
+}
+dialog h2 {
+  margin-bottom: 0.55rem;
+  color: #203b55;
+}
+dialog p,
+dialog li {
+  margin: 0.45rem 0;
+}
+dialog ul {
+  padding-left: 1.3rem;
+}
+dialog button {
+  padding: 0.4rem 1rem;
+  color: #fff;
+  background: #315f9c;
+  border: 0;
+  border-radius: 2em;
+  font-weight: 800;
 }
 #guide {
   width: min(52rem, 94vw);
@@ -366,7 +386,8 @@ dialog p {
   background: #1a2030;
 }
 .guide-head h2 {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
+  color: #ffdb70;
 }
 .guide-head button {
   padding: 0.15rem 0.8rem;
@@ -383,7 +404,7 @@ dialog p {
 }
 .guide-card {
   padding: 0.75rem;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   line-height: 1.4;
   background: #242d42;
   border: 1px solid #3b4968;
@@ -462,36 +483,36 @@ dialog p {
 /* ===== 11. Téléphone ===== */
 @media (orientation: portrait) {
   :root { --largeur: 98vw; }
-  body { justify-content: flex-start; padding: 0.5rem 0; }
+  body { justify-content: flex-start; padding: 0.25rem 0; gap: 0.3rem; }
 
   /* En-tête et pied */
-  .top { justify-content: center; padding: 0.45rem 0.6rem; font-size: 1.05rem; }
+  .top { justify-content: center; padding: 0.3rem 0.5rem; font-size: 1.05rem; gap: 0.3rem; }
   .top > span:last-child { display: flex; width: 100%; gap: 0.4rem; }
-  .top button { flex: 1; margin: 0; padding: 0.55rem 0; font-size: 1.05rem; }
+  .top button { flex: 1; margin: 0; padding: 0.35rem 0; font-size: 0.95rem; }
   footer { padding: 0 0.6rem; font-size: 0.75rem; }
 
   /* Terrain */
   .screen { position: relative; font-size: 3.55cqw; }
-  .field { height: 17em; }
+  .field { height: 15.5em; }
   .base.a { left: 0; bottom: -1.2em; width: 14em; height: 4em; }
-  .base.b { right: 3%; bottom: 9em; width: 10.5em; height: 3em; }
+  .base.b { right: 3%; bottom: 8em; width: 11em; height: 3em; }
   .sp { scale: 0.55; transform-origin: 50% 100%; }
   #img-a { left: 24%; bottom: 0.2em; }
-  #img-b { bottom: 10em; }
+  #img-b { bottom: 8.8em; }
 
   /* Barres */
-  .hud { width: 14.5em; padding: 0.3em 0.7em 0.45em; }
+  .hud { width: 15em; padding: 0.2em 0.6em; }
   #hud-a { right: 0.5em; bottom: 0.5em; left: auto; top: auto; }
   #hud-b { left: 0.5em; top: 0.5em; right: auto; bottom: auto; }
   .row b { font-size: 1.15em; line-height: 1.1; white-space: normal; }
 
   /* Message (bouton fixé en bas) */
-  .talk { flex-direction: column; justify-content: center; height: auto; min-height: 4.6em; padding: 0.3em 0.6em; text-align: center; }
+  .talk { flex-direction: column; justify-content: center; height: auto; min-height: 0; padding: 0.25em 0.6em; text-align: center; margin: 0.3em; gap: 0.3em; }
   .talk > div { flex: none; width: 100%; }
-  .talk button { position: absolute; left: 0.45em; right: 0.45em; bottom: 0.45em; width: auto; height: 3.6em; font-size: 1.15em; border-radius: 0.8em; }
+  .talk button { position: absolute; left: 0.45em; right: 0.45em; bottom: 0.45em; width: auto; height: 2.8em; font-size: 1.1em; border-radius: 0.8em; }
 
   /* Choix : l'un sous l'autre */
-  .menu { grid-template-columns: 1fr; gap: 0.5em; padding-bottom: 4.6em; }
+  .menu { grid-template-columns: 1fr; gap: 0.35em; padding-bottom: 3.8em; }
   .opt { min-height: 0; }
   .opt header { padding: 0.3em 0.7em; font-size: 1.25em; }
   .cells small { font-size: 0.95em; }
