@@ -67,6 +67,8 @@ async function findPokemon(name){
   catch(e){return getPokemon((await getSpecies(id)).main)}
 }
 
+const SEED_TERRAIN={"grassy-seed":"grassy","electric-seed":"electric","psychic-seed":"psychic","misty-seed":"misty"};
+
 // Un Pokémon prêt à combattre, à partir d'un set Smogon au hasard
 async function makeFighter(name){
   const sets=SETS[name];
@@ -86,7 +88,8 @@ async function makeFighter(name){
   const r=Math.random();
   // Un porteur d'orbe est supposé déjà brûlé ou empoisonné
   const orb=itemId==="flame-orb"&&!types.includes("Feu")?"BRÛ":itemId==="toxic-orb"&&!types.includes("Poison")&&!types.includes("Acier")?"PSN":"";
-  const consumable=/-berry$|-seed$|^(focus-sash|white-herb|power-herb|mental-herb|weakness-policy|booster-energy|red-card|eject-button|eject-pack)$/.test(itemId);
+  // Les graines (*-seed) ne sont pas tirées "consommées" au hasard : elles dépendent du terrain actif
+  const consumable=/-berry$|^(focus-sash|white-herb|power-herb|mental-herb|weakness-policy|booster-energy|red-card|eject-button|eject-pack)$/.test(itemId);
   return {
     orb,unburden:abilityId==="unburden"&&consumable&&Math.random()<0.5,
     id:poke.id,name:species.name+(suffix?" "+(FORM_FR[suffix]||"("+suffix+")"):""),types,
@@ -111,6 +114,11 @@ function stat(f,k){
   return Math.floor((2*f.base[k]+(f.ivs[s]??31)+Math.floor((f.evs[s]||0)/4)+5)*mult);
 }
 const stageMult=n=>n>0?(2+n)/2:2/(2-n);
+function hasUnburden(f,g=state.global){
+  if(f.abilityId!=="unburden") return false;
+  if(SEED_TERRAIN[f.itemId]) return g.terrain===SEED_TERRAIN[f.itemId];
+  return !!f.unburden;
+}
 function protoActive(f,g){
   const proto=f.abilityId==="protosynthesis", quark=f.abilityId==="quark-drive";
   if(!proto&&!quark) return false;
@@ -136,7 +144,7 @@ function calculateSpeed(f,level,g){
   }
   if(boosted(f,g)) apply(2,f.ability);
   if(protoActive(f,g)) apply(1.5,f.ability);
-  if(f.unburden) apply(2,f.ability);
+  if(hasUnburden(f,g)) apply(2,f.ability);
   if(f.itemId==="choice-scarf") apply(1.5,f.item);
   if(f.itemId==="iron-ball") apply(0.5,f.item);
   if(f.tailwind) apply(2,"Vent Arrière allié");
@@ -167,7 +175,7 @@ function quick(f){
 // ===== 4. NOUVELLE MANCHE =====
 const WEATHER_SET={drizzle:"rain",drought:"sun","orichalcum-pulse":"sun","sand-stream":"sand","snow-warning":"snow"};
 const PRIMARY_WEATHER={"primordial-sea":"rain","desolate-land":"sun","delta-stream":"strong-winds"};
-const TERRAIN_SET={"grassy-surge":"grassy","electric-surge":"electric","hadron-engine":"electric"};
+const TERRAIN_SET={"grassy-surge":"grassy","electric-surge":"electric","hadron-engine":"electric","psychic-surge":"psychic","misty-surge":"misty"};
 function fieldFor(x,y,base){
   // Ordre d'activation : du plus rapide au plus lent (inversé sous Distorsion) ; le dernier écrase
   const neutral={weather:"none",terrain:"none"};
@@ -211,8 +219,8 @@ async function generateNewRound(){
     const base={
       // Météo résiduelle (~12 % : 5 % pluie, 4 % soleil, 1.5 % sable, 1.5 % neige)
       weather:wRoll<0.05?"rain":wRoll<0.09?"sun":wRoll<0.105?"sand":wRoll<0.12?"snow":"none",
-      // Terrain résiduel (~7 % : 3.5 % herbu, 3.5 % électrifié)
-      terrain:tRoll<0.035?"grassy":tRoll<0.07?"electric":"none",
+      // Terrain résiduel (~10 % : herbu, électrifié, psychique, brume)
+      terrain:tRoll<0.03?"grassy":tRoll<0.06?"electric":tRoll<0.08?"psychic":tRoll<0.1?"misty":"none",
       // Distorsion résiduelle (~5 %)
       trickRoom:Math.random()<0.05
     };
@@ -268,7 +276,7 @@ function hud(s,calc){
   if(f.stage) t.push([`Vitesse ${signed(f.stage)}`,f.stage<0]);
   if(f.paralyzed) t.push(["PAR",true]);
   if(f.orb) t.push([f.orb,true]);
-  if(f.unburden) t.push(["Objet consommé"]);
+  if(hasUnburden(f,state.global)) t.push(["Objet consommé"]);
   if(f.tailwind) t.push(["Vent Arrière"]);
   if(boosted(f,state.global)||protoActive(f,state.global)) t.push([f.ability]);
   $("hud-"+s).innerHTML=`<div class="row"><b>${f.name}</b><span>N.100</span></div><div class="tags">${t.map(x=>`<span class="${x[1]?"bad":""}">${x[0]}</span>`).join("")}</div><div class="hp">VIT<div class="bar"><i></i></div><output>${calc?calc.finalSpeed:"???"}</output></div>`;
@@ -298,7 +306,7 @@ function renderRound(){
   for(const s of SIDES){sprite(s);hud(s);option(s);$("opt-"+s).className="opt"}
   $("msg").textContent="Qui agit en premier ?";
   $("sky").textContent={rain:"Il pleut.",sun:"Le soleil brille fort.",sand:"Une tempête de sable fait rage.",snow:"Il neige.","strong-winds":"Des vents violents soufflent."}[state.global.weather]||"Ciel dégagé.";
-  $("sky").textContent+={grassy:" Champ herbu.",electric:" Champ électrifié."}[state.global.terrain]||"";
+  $("sky").textContent+={grassy:" Champ herbu.",electric:" Champ électrifié.",psychic:" Champ psychique.",misty:" Champ brume."}[state.global.terrain]||"";
   if(state.global.noWeather&&state.global.weather!=="none") $("sky").textContent+=" Effets de la météo annulés.";
   if(state.global.trickRoom) $("sky").textContent+=" Distorsion : le plus lent passe en premier !";
   $("act").textContent="Égalité";
