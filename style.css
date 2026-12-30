@@ -8,6 +8,10 @@
 
 
 /* ===== 1. Base ===== */
+html {
+  background: #0e1018;
+  scrollbar-color: #39445f #0e1018;
+}
 * {
   box-sizing: border-box;
   margin: 0;
@@ -389,59 +393,36 @@ footer {
 /* ===== 8. Fenêtres (règles et guide) ===== */
 dialog {
   margin: auto;
-  width: min(34rem, 94vw);
-  padding: 1.3rem;
-  border: 4px solid #31566b;
+  width: min(52rem, 94vw);
+  max-height: 90vh;
+  padding: 0 0 0.7rem;
+  overflow: hidden;
+  color: #e9edf8;
+  background: #1a2030;
+  border: 1px solid #39445f;
   border-radius: 0.8rem;
   line-height: 1.5;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 dialog::backdrop {
   background: #000a;
 }
-dialog h2 {
-  margin-bottom: 0.55rem;
-  color: #203b55;
-}
-dialog p,
-dialog li {
-  margin: 0.45rem 0;
-}
-dialog ul {
-  padding-left: 1.3rem;
-}
-dialog button {
-  padding: 0.4rem 1rem;
-  color: #fff;
-  background: #315f9c;
-  border: 0;
-  border-radius: 2em;
-  font-weight: 800;
-}
-#guide {
-  width: min(52rem, 94vw);
-  max-height: 90vh;
-  overflow: auto;
-  padding: 0;
-  color: #e9edf8;
-  background: #1a2030;
-  border: 1px solid #39445f;
-}
-#guide::backdrop {
-  background: #000a;
+#rules {
+  width: min(34rem, 94vw);
 }
 .guide-head {
-  position: sticky;
-  top: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
   padding: 0.65rem 1rem;
-  background: #1a2030;
 }
 .guide-head h2 {
-  font-size: 1.05rem;
   color: #ffdb70;
+  font-size: 1.05rem;
 }
 .guide-head button {
   padding: 0.15rem 0.8rem;
@@ -450,11 +431,20 @@ dialog button {
   border: 0;
   border-radius: 2em;
 }
+/* seul le contenu défile : la barre reste à l'intérieur, les coins restent ronds */
 .guide-content {
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 0.4rem;
+  padding: 0 0.4rem 0 0.3rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.65rem;
-  padding: 0 0.7rem 0.7rem;
+  scrollbar-width: thin;
+  scrollbar-color: #4a5878 transparent;
+}
+#rules .guide-content {
+  grid-template-columns: 1fr;
 }
 .guide-card {
   padding: 0.75rem;
