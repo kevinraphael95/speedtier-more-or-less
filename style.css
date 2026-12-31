@@ -2,12 +2,12 @@
 @import url("meteo.css");
 
 /* SpeedTier
-   1. Base              7. Explications
-   2. En-tête et pied   8. Fenêtres
-   3. Terrain           9. Animations
-   4. Barres            10. Écrans étroits
-   5. Message           11. Téléphone
-   6. Choix             12. Accessibilité */
+1. Base              7. Explications
+2. En-tête et pied   8. Fenêtres
+3. Terrain           9. Animations
+4. Barres            10. Écrans étroits
+5. Message           11. Téléphone
+6. Choix             12. Accessibilité */
 
 
 /* ===== 1. Base ===== */
@@ -111,6 +111,7 @@ footer {
   overflow: hidden;
   background: var(--fond) center 62% / cover;
   image-rendering: pixelated;
+  isolation: isolate;
 }
 .fx {
   position: absolute;
@@ -303,6 +304,7 @@ footer {
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
+  min-width: 0;
   padding: 0 0.6em;
   background: #e8e8dc;
   border-radius: 0.5em;
@@ -318,6 +320,9 @@ footer {
   line-height: 1.15;
   white-space: nowrap;
   color: #222630;
+}
+.cells div:first-child b {
+  font-size: 1.05em;
 }
 .calc {
   flex: 1;
@@ -514,6 +519,7 @@ dialog::backdrop {
   .opt header { padding: 0.2em 0.7em; font-size: 1.25em; }
   .cells small { font-size: 0.95em; }
   .cells b { font-size: 1.2em; white-space: normal; }
+  .cells div:first-child b { font-size: 0.95em; white-space: nowrap; }
   .calc { font-size: 1.1em; }
 }
 
@@ -533,7 +539,6 @@ dialog::backdrop {
 #hud-b { right: calc(25% + 13.7em); top: 0.6em; }
 
 /* --p : longueur de la pointe, --h : sa hauteur, --x / --e : décalage de l'ombre, --r : arrondi */
-.field { isolation: isolate; }
 .hud { --p: 2.4em; --h: 1.7em; --e: 0.55em; --x: 0.55em; --b: 0.22em; --r: 0.7em; border-radius: var(--r); }
 /* ombre + pointe = UNE seule forme, posée sous la bulle */
 .hud::after {
@@ -561,4 +566,23 @@ dialog::backdrop {
   .hud { width: 12.2em; --p: 1.5em; --h: 1.3em; --e: 0.4em; --x: 0.4em; }
   #hud-a { left: auto; right: 0.4em; bottom: 1em; }
   #hud-b { right: auto; left: 0.4em; top: 0.4em; }
+}
+
+/* bulle + ombre au-dessus de la météo (ombre en -2, fond de la bulle en -1) */
+.hud {
+  z-index: 10;
+  background: none;
+  border-color: transparent;
+}
+.hud::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--b));
+  background: #f8f8e8;
+  border: var(--b) solid #40484c;
+  border-radius: var(--r);
+}
+.hud::after {
+  z-index: -2;
 }
