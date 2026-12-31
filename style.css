@@ -194,31 +194,14 @@ footer {
   box-shadow: 0.35em 0.35em #0005;
 }
 #hud-a {
-  right: 14em;
-  bottom: 1.6em;
+  left: 2.5em;
+  top: 0.8em;
   border-radius: 1.8em 0.3em;
 }
 #hud-b {
-  left: 14em;
-  top: 1.8em;
+  right: 2.5em;
+  bottom: 1.6em;
   border-radius: 0.3em 1.8em;
-}
-/* pointe vers le Pokémon */
-.hud::after {
-  content: "";
-  position: absolute;
-  bottom: -0.22em;
-  width: 2.6em;
-  height: 3em;
-  background: #40484c;
-}
-#hud-a::after {
-  right: 100%;
-  clip-path: polygon(100% 0, 100% 100%, 0 100%);
-}
-#hud-b::after {
-  left: 100%;
-  clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 .row {
   display: flex;
@@ -568,7 +551,6 @@ dialog::backdrop {
   .hud { width: 15em; padding: 0.2em 0.6em; }
   #hud-a { right: 0.5em; bottom: 0.5em; left: auto; top: auto; }
   #hud-b { left: 0.5em; top: 0.5em; right: auto; bottom: auto; }
-  .hud::after { width: 1.3em; height: 1.8em; }
   .row b { font-size: 1.15em; line-height: 1.1; white-space: normal; }
 
   /* Message (bouton fixé en bas) */
