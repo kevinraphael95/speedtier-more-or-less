@@ -573,40 +573,42 @@ dialog::backdrop {
 }
 
 /* ===== Bulles et plateformes (identique dans les deux jeux) ===== */
-/* chaque bulle est centrée sur sa plateforme, à la même distance du bord */
+/* comme sur GBA : adversaire en haut à gauche, ton Pokémon en bas à droite,
+   chaque bulle juste à côté de sa plateforme */
 .base.a { left: calc(25% - 15em); }
 .base.b { right: calc(25% - 10em); }
 #img-a { left: 25%; }
 #img-b { left: 75%; }
-#hud-a { left: calc(25% - 11.5em); top: 1.2em; }
-#hud-b { right: calc(25% - 11.5em); bottom: 1.2em; }
+#hud-b { left: auto; top: auto; right: calc(25% + 11em); bottom: 9.3em; }
+#hud-a { right: auto; top: auto; left: calc(25% + 16em); bottom: 1.4em; }
 
-/* pointe ombrée sous les bulles, tournée vers le centre */
-.hud { box-shadow: 0.2em 0.2em #0005; }
+/* pointe ombrée, tournée vers la plateforme */
+.hud { box-shadow: none; }
+#hud-a { border-radius: 0.7em 0.7em 0.7em 0; }
+#hud-b { border-radius: 0.7em 0.7em 0 0.7em; }
 .hud::after {
   content: "";
   position: absolute;
-  top: calc(100% + 0.22em);
-  height: 0.8em;
+  top: 45%;
+  bottom: calc(-0.55em - 0.22em);
   background: #40484c;
 }
 #hud-a::after {
-  left: 0.6em;
-  right: -2em;
-  clip-path: polygon(0 0, calc(100% - 2.4em) 0, 100% 100%, 0.8em 100%);
+  left: calc(-1.5em - 0.22em);
+  right: 1em;
+  clip-path: polygon(0 100%, 1.5em 0, 1.5em calc(100% - 0.55em), 100% calc(100% - 0.55em), calc(100% - 0.55em) 100%);
 }
 #hud-b::after {
-  left: -2em;
-  right: 0.6em;
-  clip-path: polygon(2.4em 0, 100% 0, calc(100% - 0.8em) 100%, 0 100%);
+  left: 1em;
+  right: calc(-1.5em - 0.22em);
+  clip-path: polygon(0 calc(100% - 0.55em), calc(100% - 1.5em) calc(100% - 0.55em), calc(100% - 1.5em) 0, 100% 100%, 0.55em 100%);
 }
 @media (orientation: portrait) {
   .base.a { left: calc(25% - 7em); }
   .base.b { right: calc(25% - 5.5em); }
-  #hud-a { left: auto; right: 0.5em; top: auto; bottom: 1em; }
-  #hud-b { right: auto; left: 0.5em; bottom: auto; top: 0.5em; }
-  #hud-a::after { left: -1em; right: 0.6em; clip-path: polygon(1.4em 0, 100% 0, calc(100% - 0.8em) 100%, 0 100%); }
-  #hud-b::after { right: -1em; left: 0.6em; clip-path: polygon(0 0, calc(100% - 1.4em) 0, 100% 100%, 0.8em 100%); }
+  .hud { width: 13.6em; }
+  #hud-b { left: 0.5em; right: auto; top: auto; bottom: 8em; }
+  #hud-a { right: 0.5em; left: auto; top: auto; bottom: 1em; }
 }
 
 /* ===== Image de fond ===== */
