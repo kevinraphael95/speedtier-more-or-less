@@ -579,7 +579,7 @@ dialog::backdrop {
 .base.b { right: calc(25% - 10em); }
 #img-a { left: 25%; }
 #img-b { left: 75%; }
-#hud-b { left: auto; top: auto; right: calc(25% + 11em); bottom: 9.3em; }
+#hud-b { left: auto; bottom: auto; right: calc(25% + 11em); top: 0.6em; }
 #hud-a { right: auto; top: auto; left: calc(25% + 16em); bottom: 1.4em; }
 
 /* pointe ombrée, tournée vers la plateforme */
@@ -607,7 +607,7 @@ dialog::backdrop {
   .base.a { left: calc(25% - 7em); }
   .base.b { right: calc(25% - 5.5em); }
   .hud { width: 13.6em; }
-  #hud-b { left: 0.5em; right: auto; top: auto; bottom: 8em; }
+  #hud-b { left: 0.5em; right: auto; bottom: auto; top: 0.4em; }
   #hud-a { right: 0.5em; left: auto; top: auto; bottom: 1em; }
 }
 
